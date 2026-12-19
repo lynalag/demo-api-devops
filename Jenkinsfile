@@ -33,6 +33,20 @@ pipeline {
                 '''
             }
         }
+
+        stage('Notify GitHub (API REST)') {
+            steps {
+                withCredentials([string(credentialsId: 'github-token', variable: 'TOKEN')]) {
+                    sh '''
+                    curl -i -X POST \
+                      -H "Authorization: Bearer $TOKEN" \
+                      -H "Accept: application/vnd.github+json" \
+                      https://api.github.com/repos/lynalag/demo-api-devops/statuses/$GIT_COMMIT \
+                      -d '{"state":"success","context":"jenkins/ci","description":"Build et tests OK"}'
+                    '''
+                }
+            }
+        }
     }
 
     post {
